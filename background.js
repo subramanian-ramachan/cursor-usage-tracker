@@ -61,3 +61,11 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onStartup.addListener(() => {
   fetchUsage();
 });
+
+// Listen for manual refresh from popup
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === "fetchUsage") {
+    fetchUsage().then(() => sendResponse({status: "done"}));
+    return true; // Keep channel open for async response
+  }
+});

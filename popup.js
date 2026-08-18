@@ -20,4 +20,15 @@ document.addEventListener("DOMContentLoaded", () => {
       window.open(chrome.runtime.getURL('options.html'));
     }
   });
+
+  document.getElementById("refresh-now").addEventListener("click", (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("refresh-now");
+    btn.textContent = "Refreshing...";
+    btn.style.pointerEvents = "none";
+
+    chrome.runtime.sendMessage({ action: "fetchUsage" }, () => {
+      setTimeout(() => window.location.reload(), 500);
+    });
+  });
 });

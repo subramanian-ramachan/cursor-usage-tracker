@@ -2,23 +2,21 @@
 <html>
 <head>
   <style>
-    body { font-family: sans-serif; padding: 20px; max-width: 400px; }
-    .form-group { margin-bottom: 15px; }
-    label { display: block; margin-bottom: 5px; font-weight: bold; }
-    input[type="number"] { width: 100px; padding: 5px; }
-    button { padding: 8px 12px; background-color: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
-    button:hover { background-color: #0052a3; }
-    #status { color: #28a745; margin-left: 10px; display: none; }
+    body { width: 250px; font-family: sans-serif; padding: 15px; }
+    h2 { margin-top: 0; font-size: 16px; }
+    .usage { font-size: 24px; font-weight: bold; color: #28a745; margin: 10px 0; }
+    .footer { font-size: 11px; color: #666; margin-top: 10px; }
+    a { color: #0066cc; text-decoration: none; cursor: pointer; }
+    a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <h2>Settings</h2>
-  <div class="form-group">
-    <label for="interval">Refresh Interval (minutes)</label>
-    <input type="number" id="interval" min="1" max="1440" value="15">
+  <h2>Cursor MTD Usage</h2>
+  <div class="usage" id="usage-amount">Loading...</div>
+  <div class="footer">
+    Last updated: <span id="last-updated">Never</span><br><br>
+    <a href="#" id="refresh-now">Refresh now</a> | <a href="#" id="open-options">Settings</a> | <a href="https://cursor.com/dashboard/usage" target="_blank">Dashboard</a>
   </div>
-  <button id="save">Save Settings</button>
-  <span id="status">Saved!</span>
-  <script src="options.js"></script>
+  <script src="popup.js"></script>
 </body>
 </html>
