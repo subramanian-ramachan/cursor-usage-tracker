@@ -2,42 +2,21 @@
 <html>
 <head>
   <style>
-    body { 
-      font-family: -apple-system, system-ui, sans-serif; 
-      width: 220px; 
-      padding: 16px; 
-      margin: 0; 
-      background: #1a1a1a; 
-      color: #fff; 
-    }
-    h2 { margin: 0 0 12px 0; font-size: 15px; font-weight: 500; color: #ccc; }
-    .usage-container { display: flex; align-items: baseline; gap: 4px; margin-bottom: 16px; }
-    .used { font-size: 28px; font-weight: bold; }
-    .limit { font-size: 16px; color: #888; }
-    .sync-time { font-size: 11px; color: #666; margin-bottom: 16px; }
-    button { 
-      background: #333; color: #fff; border: 1px solid #444; 
-      border-radius: 6px; padding: 8px 12px; cursor: pointer; 
-      width: 100%; font-size: 13px; font-weight: 500;
-      transition: background 0.2s;
-    }
-    button:hover { background: #444; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    #authWarning { display: none; color: #ff6b6b; font-size: 12px; margin-bottom: 10px; }
+    body { width: 250px; font-family: sans-serif; padding: 15px; }
+    h2 { margin-top: 0; font-size: 16px; }
+    .usage { font-size: 24px; font-weight: bold; color: #28a745; margin: 10px 0; }
+    .footer { font-size: 11px; color: #666; margin-top: 10px; }
+    a { color: #0066cc; text-decoration: none; cursor: pointer; }
+    a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <h2>MTD Usage</h2>
-  <div id="authWarning">Please log in to Cursor to track usage.</div>
-  
-  <div class="usage-container">
-    <div class="used" id="usedAmount">$--.--</div>
-    <div class="limit" id="limitAmount">/ $--</div>
+  <h2>Cursor MTD Usage</h2>
+  <div class="usage" id="usage-amount">Loading...</div>
+  <div class="footer">
+    Last updated: <span id="last-updated">Never</span><br><br>
+    <a href="#" id="open-options">Settings</a> | <a href="https://cursor.com/dashboard/usage" target="_blank">Dashboard</a>
   </div>
-  
-  <div class="sync-time" id="syncTime">Never synced</div>
-  <button id="syncBtn">Refresh Now</button>
-  
   <script src="popup.js"></script>
 </body>
 </html>

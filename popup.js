@@ -1,38 +1,23 @@
-function formatCurrency(num) {
-  return typeof num === 'number' ? `$${num.toFixed(2)}` : '$--.--';
-}
-
-function updateUI() {
-  chrome.storage.local.get(['used', 'limit', 'lastUpdated'], (data) => {
-    if (data.used !== undefined) {
-      document.getElementById('usedAmount').textContent = formatCurrency(data.used);
-      document.getElementById('limitAmount').textContent = `/ $${data.limit || 0}`;
-      document.getElementById('authWarning').style.display = 'none';
+document.addEventListener("DOMContentLoaded", () => {
+  chrome.storage.local.get(["lastUsage", "lastUpdated"], (result) => {
+    if (result.lastUsage !== undefined) {
+      document.getElementById("usage-amount").textContent = `$${result.lastUsage}`;
     } else {
-      document.getElementById('authWarning').style.display = 'block';
+      document.getElementById("usage-amount").textContent = "Please log in.";
     }
 
-    if (data.lastUpdated) {
-      const date = new Date(data.lastUpdated);
-      document.getElementById('syncTime').textContent = 
-        `Last synced: ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+    if (result.lastUpdated) {
+      const date = new Date(result.lastUpdated);
+      document.getElementById("last-updated").textContent = date.toLocaleTimeString();
     }
   });
-}
 
-document.addEventListener('DOMContentLoaded', () => {
-  updateUI();
-
-  const syncBtn = document.getElementById('syncBtn');
-  syncBtn.addEventListener('click', () => {
-    syncBtn.disabled = true;
-    syncBtn.textContent = 'Syncing...';
-    
-    // Tell background script to hit the API now
-    chrome.runtime.sendMessage({ action: 'forceSync' }, (response) => {
-      syncBtn.disabled = false;
-      syncBtn.textContent = 'Refresh Now';
-      updateUI();
-    });
+  document.getElementById("open-options").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (chrome.runtime.openOptionsPage) {
+      chrome.runtime.openOptionsPage();
+    } else {
+      window.open(chrome.runtime.getURL('options.html'));
+    }
   });
 });

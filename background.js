@@ -1,66 +1,63 @@
-const API_URL = 'https://cursor.com/api/usage-summary';
-
-// Sync data implicitly from the API
-async function syncUsage() {
+async function fetchUsage() {
   try {
-    // The browser automatically attaches your cursor.com session cookies here!
-    const response = await fetch(API_URL, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
-        chrome.action.setBadgeText({ text: 'Auth!' });
-        chrome.action.setBadgeBackgroundColor({ color: '#FF0000' });
-      }
-      throw new Error(`HTTP error! status: ${response.status}`);
+    const res = await fetch("https://cursor.com/api/usage-summary");
+    if (!res.ok) {
+      console.error("Failed to fetch Cursor usage summary:", res.status);
+      chrome.action.setBadgeText({ text: "ERR" });
+      chrome.action.setBadgeBackgroundColor({ color: "#FF0000" });
+      return;
     }
+    const data = await res.json();
 
-    const data = await response.json();
-    
-    // Parse the overall individual usage limit (value comes in cents e.g., 2267 = $22.67)
-    const overall = data?.individualUsage?.overall;
-    if (overall) {
-      const usedDollars = overall.used / 100;
-      const limitDollars = overall.limit ? overall.limit / 100 : 0;
-      
-      // Save data locally
-      await chrome.storage.local.set({ 
-        used: usedDollars,
-        limit: limitDollars,
-        lastUpdated: new Date().toISOString() 
-      });
+    // Usage is usually returned in cents or a base unit.
+    // Replace this mapping based on the exact JSON structure of usage-summary.
+    const usedCents = data?.individualUsage?.overall?.used || 0;
+    const dollars = (usedCents / 100).toFixed(2);
 
-      // Update the badge to show current spend (e.g., "$22") on the icon!
-      chrome.action.setBadgeText({ text: `$${Math.floor(usedDollars)}` });
-      chrome.action.setBadgeBackgroundColor({ color: '#1F8A65' }); // Green color
-    }
+    chrome.storage.local.set({ lastUsage: dollars, lastUpdated: Date.now() });
+
+    // Update the extension badge
+    chrome.action.setBadgeText({ text: "$" + dollars });
+    chrome.action.setBadgeBackgroundColor({ color: "#28a745" });
   } catch (error) {
-    console.error("Cursor Usage Sync Failed:", error);
+    console.error("Error fetching Cursor usage:", error);
+    chrome.action.setBadgeText({ text: "ERR" });
+    chrome.action.setBadgeBackgroundColor({ color: "#FF0000" });
   }
 }
 
-// Fire when extension is installed/updated
-chrome.runtime.onInstalled.addListener(() => {
-  // Set alarm to fetch every 15 minutes implicitly
-  chrome.alarms.create('syncCursorUsage', { periodInMinutes: 15 });
-  syncUsage(); // Sync immediately on install
-});
-
-// Listen for the alarm to trigger periodic syncs
+// Listen for alarms
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === 'syncCursorUsage') {
-    syncUsage();
+  if (alarm.name === "fetchCursorUsage") {
+    fetchUsage();
   }
 });
 
-// Allow popup to force a manual sync
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'forceSync') {
-    syncUsage().then(() => sendResponse({ success: true }));
-    return true; // Keep message channel open for async response
+// Update the alarm when options change
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.refreshInterval) {
+    setupAlarm(changes.refreshInterval.newValue);
   }
+});
+
+function setupAlarm(intervalMinutes) {
+  chrome.alarms.clear("fetchCursorUsage", () => {
+    const minutes = intervalMinutes || 15;
+    chrome.alarms.create("fetchCursorUsage", {
+      periodInMinutes: minutes
+    });
+  });
+}
+
+// Initial setup
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.local.get(["refreshInterval"], (result) => {
+    setupAlarm(result.refreshInterval || 15);
+    fetchUsage();
+  });
+});
+
+// Run once on startup
+chrome.runtime.onStartup.addListener(() => {
+  fetchUsage();
 });
