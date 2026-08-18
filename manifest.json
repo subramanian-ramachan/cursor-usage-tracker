@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Cursor Auto-Sync Usage",
+  "version": "2.0",
+  "description": "Periodically fetches and displays Cursor MTD usage directly on the icon.",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://cursor.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Cursor Usage"
+  }
+}
