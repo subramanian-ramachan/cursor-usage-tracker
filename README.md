@@ -2,6 +2,10 @@
 
 A Chrome browser extension that privately tracks and displays your Month-To-Date (MTD) usage on Cursor directly in your browser toolbar.
 
+Example:
+<img width="436" height="309" alt="image" src="https://github.com/user-attachments/assets/cdfbd0b1-feb8-49b2-83d1-a3f6f96dd3af" />
+
+
 ## Features
 
 *   **Real-time Badge Display**: Shows your exact MTD usage (e.g., `$28.76`) directly on the extension icon.
